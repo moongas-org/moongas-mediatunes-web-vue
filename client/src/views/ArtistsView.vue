@@ -1,34 +1,48 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, type LocationQueryRaw } from 'vue-router'
 import { api } from '../api'
 import QueryFilters from '../components/QueryFilters.vue'
+import PaginationControls from '../components/PaginationControls.vue'
 import { useGeoFilterFields } from '../data/geoFilters'
 import { configState } from '../configStore'
 import { GENRES } from '../data/genres'
-import { formatResults } from '../utils/format'
+import { formatPageResults } from '../utils/format'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { queryList, queryScalar } from '../utils/queryParams'
+import { usePagination } from '../utils/pagination'
 import type { ArtistCount, FilterField } from '../types'
 
 /** Port of artists.html (artist counts table). */
 const route = useRoute()
 
 const artists = ref<ArtistCount[]>([])
+const { pagination, setPagination } = usePagination()
 const loading = ref(false)
 const error = ref<string | null>(null)
+let requestId = 0
+onUnmounted(() => { requestId++ })
+const shuffleQuery = computed(() => {
+  const { offset, seed, ...query } = route.query
+  return query
+})
 
 async function load(): Promise<void> {
+  const currentRequestId = ++requestId
   loading.value = true
   error.value = null
+  pagination.value = null
   try {
     const data = await api.artists(route.query)
+    if (currentRequestId !== requestId) return
     artists.value = data.artists
+    setPagination(data.pagination)
   } catch (e) {
+    if (currentRequestId !== requestId) return
     error.value = e instanceof Error ? e.message : String(e)
     artists.value = []
   } finally {
-    loading.value = false
+    if (currentRequestId === requestId) loading.value = false
   }
 }
 
@@ -80,8 +94,9 @@ function sortQuery(sort: string): LocationQueryRaw {
   <div>
     <QueryFilters :fields="filterFields" />
     <div class="results-info">
-      <template v-if="!loading && !error">{{ formatResults(artists.length, maxResults) }}</template>
-      <router-link class="button-link" aria-label="Shuffle" title="Shuffle" :to="{ path: '/player', query: route.query }"
+      <template v-if="!loading && !error">{{ formatPageResults(artists.length, maxResults, pagination) }}</template>
+      <PaginationControls :pagination="pagination" />
+      <router-link class="button-link" aria-label="Shuffle" title="Shuffle" :to="{ path: '/player', query: shuffleQuery }"
         ><i class="bi bi-shuffle" aria-hidden="true"></i></router-link
       >
     </div>
@@ -111,5 +126,6 @@ function sortQuery(sort: string): LocationQueryRaw {
         </tbody>
       </table>
     </div>
+    <PaginationControls :pagination="pagination" bottom />
   </div>
 </template>

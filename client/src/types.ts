@@ -46,6 +46,14 @@ export interface AlbumInfo {
   explicitCover: boolean
 }
 
+export interface Pagination {
+  seed: string
+  offset: number
+  limit: number
+  hasMore: boolean
+  total?: number
+}
+
 export interface AlbumMetadata {
   id: number
   path: string

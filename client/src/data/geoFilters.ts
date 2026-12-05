@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { api } from '../api'
-import type { FilterField, FilterOption, GeoKind, GeoValue } from '../types'
+import type { FilterField, FilterOption, GeoCountItem, GeoKind, GeoValue } from '../types'
 import { COUNTRIES } from './countries'
 
 const geoOptions = reactive({
@@ -16,7 +16,15 @@ export function geoValueLabel(value: GeoValue): string {
 }
 
 async function loadKind(kind: GeoKind, key: GeoKey): Promise<void> {
-  const { items } = await api.artistGeo(kind)
+  const items: GeoCountItem[] = []
+  let query: { seed: string; offset: string } | undefined
+  while (true) {
+    const page = await api.artistGeo(kind, query)
+    items.push(...page.items)
+    const pagination = page.pagination
+    if (!pagination?.hasMore || pagination.limit <= 0) break
+    query = { seed: pagination.seed, offset: String(pagination.offset + pagination.limit) }
+  }
   const byValue = new Map<string, string[]>()
   for (const item of items) {
     const value = item.criteria[key]

@@ -46,6 +46,8 @@ const addKey = ref('')
 
 function setValues(key: string, values: string[]): void {
   const query: LocationQuery = { ...route.query }
+  delete query.offset
+  delete query.seed
   if (values.length === 0) delete query[key]
   else query[key] = fieldByKey.value.get(key)?.multi ? values : values[0]
   router.push({ query })

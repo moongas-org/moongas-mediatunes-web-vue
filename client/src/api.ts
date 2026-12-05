@@ -8,6 +8,7 @@ import type {
   GeoKind,
   GenreCount,
   MediaFile,
+  Pagination,
   ServerConfig,
   TrackInfo,
   TrackMediaFile,
@@ -88,13 +89,13 @@ export const api = {
   config: () => fetchJson<ServerConfig>('/config'),
 
   albums: (query: LocationQuery) =>
-    fetchJson<{ albums: AlbumInfo[] }>('/albums', query),
+    fetchJson<{ albums: AlbumInfo[]; pagination?: Pagination }>('/albums', query),
 
   album: (query: LocationQuery, signal?: AbortSignal) =>
     fetchJson<{ album: AlbumMetadata }>('/album', query, signal),
 
   tracks: (query: LocationQuery) =>
-    fetchJson<{ files: MediaFile[]; coverPath: string }>('/tracks', query),
+    fetchJson<{ files: MediaFile[]; coverPath: string; pagination?: Pagination }>('/tracks', query),
 
   mediafiles: (query: LocationQuery) =>
     fetchJson<{ mediafiles: TrackMediaFile[] }>('/mediafiles', query),
@@ -103,14 +104,15 @@ export const api = {
     fetchJson<{ trackstreaming: TrackStreaming[] }>('/trackstreaming', query),
 
   artists: (query: LocationQuery) =>
-    fetchJson<{ artists: ArtistCount[] }>('/artists', query),
+    fetchJson<{ artists: ArtistCount[]; pagination?: Pagination }>('/artists', query),
 
   artist: (query: LocationQuery) => fetchJson<{ artist: ArtistInfo }>('/artist', query),
 
   genres: (sort?: string) =>
     fetchJson<{ genres: GenreCount[] }>('/genres', sort ? { sort } : undefined),
 
-  artistGeo: (kind: GeoKind) => fetchJson<{ items: GeoCountItem[] }>(`/artist-geo/${kind}`),
+  artistGeo: (kind: GeoKind, query?: LocationQuery) =>
+    fetchJson<{ items: GeoCountItem[]; pagination?: Pagination }>(`/artist-geo/${kind}`, query),
 
   wordCloudGenres: () => fetchJson<{ words: WordCloudWord[] }>('/wordcloud/genres'),
 

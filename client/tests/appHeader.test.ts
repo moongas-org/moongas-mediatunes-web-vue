@@ -48,3 +48,53 @@ test('view selection survives filters and trailing slashes on every header route
     }
   }
 })
+
+test('pagination persists its seed, navigates pages, and resets when filters change', async (t) => {
+  const { usePagination } = await server.ssrLoadModule('/src/utils/pagination.ts')
+  const { default: controls } = await server.ssrLoadModule('/src/components/PaginationControls.vue')
+  const { default: filters } = await server.ssrLoadModule('/src/components/QueryFilters.vue')
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/albums', component: { render: () => null } }],
+  })
+  await router.push('/albums?genre=Rock')
+  const renderer = createRenderer<object, object>({
+    createElement: () => ({}), createText: () => ({}), createComment: () => ({}),
+    insert() {}, remove() {}, setText() {}, setElementText() {}, patchProp() {},
+    parentNode: () => null, nextSibling: () => null,
+  })
+  const page = { seed: 'generated-seed', offset: 0, limit: 10, hasMore: true }
+  const app = renderer.createApp({
+    setup() { return usePagination() },
+    render() { return h(Object.assign(controls, { render: () => null }), { pagination: page }) },
+  })
+  app.use(router)
+  app.provide(ssrContextKey, {})
+  app.mount({})
+  t.after(() => app.unmount())
+  app._instance?.setupState.setPagination(page)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(router.currentRoute.value.query.seed, 'generated-seed')
+  const controlsInstance = app._instance?.subTree.component
+  assert.ok(controlsInstance)
+  controlsInstance.setupState.navigate(10)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(router.currentRoute.value.query, { genre: 'Rock', seed: 'generated-seed', offset: '10' })
+  router.back()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(router.currentRoute.value.query, { genre: 'Rock', seed: 'generated-seed' })
+
+  await router.push('/albums?genre=Rock&seed=generated-seed&offset=10')
+  const filterApp = renderer.createApp({
+    render: () => h(Object.assign(filters, { render: () => null }), {
+      fields: [{ key: 'genre', label: 'genre', multi: true }],
+    }),
+  })
+  filterApp.use(router)
+  filterApp.provide(ssrContextKey, {})
+  filterApp.mount({})
+  t.after(() => filterApp.unmount())
+  filterApp._instance?.subTree.component?.setupState.setValues('genre', ['Jazz'])
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(router.currentRoute.value.query, { genre: ['Jazz'] })
+})

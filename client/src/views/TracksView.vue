@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, type LocationQueryRaw } from 'vue-router'
 import { api, buildSearchParams } from '../api'
 import AlbumCover from '../components/AlbumCover.vue'
 import QueryFilters from '../components/QueryFilters.vue'
+import PaginationControls from '../components/PaginationControls.vue'
 import { useGeoFilterFields } from '../data/geoFilters'
 import { configState } from '../configStore'
 import { GENRES } from '../data/genres'
-import { formatResults } from '../utils/format'
+import { formatPageResults } from '../utils/format'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { queryList, queryScalar } from '../utils/queryParams'
+import { usePagination } from '../utils/pagination'
 import WebSearchLinks from '../components/WebSearchLinks.vue'
 import type { FilterField, MediaFile } from '../types'
 
@@ -17,17 +19,24 @@ import type { FilterField, MediaFile } from '../types'
 const route = useRoute()
 
 const files = ref<MediaFile[]>([])
+const { pagination, setPagination } = usePagination()
 const coverPath = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
 let requestId = 0
+onUnmounted(() => { requestId++ })
 
 /** Blank params are ignored, matching what would be sent to the API. */
-const hasFilters = computed(() => buildSearchParams(route.query).toString() !== '')
+const shuffleQuery = computed(() => {
+  const { offset, seed, ...query } = route.query
+  return query
+})
+const hasFilters = computed(() => buildSearchParams(shuffleQuery.value).toString() !== '')
 
 async function load(): Promise<void> {
   const currentRequestId = ++requestId
   files.value = []
+  pagination.value = null
   coverPath.value = ''
   error.value = null
   if (!hasFilters.value) {
@@ -39,6 +48,7 @@ async function load(): Promise<void> {
     const data = await api.tracks(route.query)
     if (currentRequestId !== requestId) return
     files.value = data.files
+    setPagination(data.pagination)
     coverPath.value = data.coverPath
   } catch (e) {
     if (currentRequestId !== requestId) return
@@ -100,13 +110,14 @@ const singleAlbum = computed<{ artist: string; album: string } | null>(() => {
     <QueryFilters :fields="filterFields" />
     <div class="results-info">
       <template v-if="!hasFilters">Add a filter to list tracks.</template>
-      <template v-else-if="!loading && !error">{{ formatResults(files.length, maxResults) }}</template>
+      <template v-else-if="!loading && !error">{{ formatPageResults(files.length, maxResults, pagination) }}</template>
+      <PaginationControls :pagination="pagination" />
       <router-link
         v-if="!loading && !error && files.length > 0"
         class="button-link"
         aria-label="Shuffle"
         title="Shuffle"
-        :to="{ path: '/player', query: route.query }"
+        :to="{ path: '/player', query: shuffleQuery }"
         ><i class="bi bi-shuffle" aria-hidden="true"></i></router-link
       >
     </div>
@@ -117,7 +128,7 @@ const singleAlbum = computed<{ artist: string; album: string } | null>(() => {
         <br />
         <AlbumCover
           :cover-path="coverPath"
-          :query="route.query"
+          :query="shuffleQuery"
           :alt="`${albumParam[0]} album cover`"
           id="coverImg"
           class="cover-img single-img"
@@ -173,6 +184,7 @@ const singleAlbum = computed<{ artist: string; album: string } | null>(() => {
         </table>
       </div>
     </template>
+    <PaginationControls :pagination="pagination" bottom />
   </div>
 </template>
 

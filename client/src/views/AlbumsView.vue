@@ -1,34 +1,45 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
 import AlbumCover from '../components/AlbumCover.vue'
 import QueryFilters from '../components/QueryFilters.vue'
+import PaginationControls from '../components/PaginationControls.vue'
 import { useGeoFilterFields } from '../data/geoFilters'
 import { GENRES } from '../data/genres'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
+import { formatPageResults } from '../utils/format'
+import { usePagination } from '../utils/pagination'
 import type { AlbumInfo, FilterField } from '../types'
 
 /** Port of albums.html (album cover grid). */
 const route = useRoute()
+const shuffleQuery = computed(() => {
+  const { offset, seed, ...query } = route.query
+  return query
+})
 
 const albums = ref<AlbumInfo[]>([])
+const { pagination, setPagination } = usePagination()
 const loading = ref(false)
 const error = ref<string | null>(null)
 const COVER_CONCURRENCY = 6
 const enabledCoverCount = ref(COVER_CONCURRENCY)
 let listRequestId = 0
+onUnmounted(() => { listRequestId++ })
 
 async function load(): Promise<void> {
   const requestId = ++listRequestId
   loading.value = true
   error.value = null
   albums.value = []
+  pagination.value = null
   enabledCoverCount.value = COVER_CONCURRENCY
   try {
     const data = await api.albums(route.query)
     if (requestId !== listRequestId) return
     albums.value = data.albums
+    setPagination(data.pagination)
   } catch (e) {
     if (requestId !== listRequestId) return
     error.value = e instanceof Error ? e.message : String(e)
@@ -76,10 +87,9 @@ const showCaptions = ref(false)
     <QueryFilters :fields="filterFields" />
 
     <div class="results-info">
-      <template v-if="!loading && !error"
-        >{{ albums.length.toLocaleString('en-US') }} {{ albums.length === 1 ? 'result' : 'results' }}</template
-      >
-      <router-link class="button-link" aria-label="Shuffle" title="Shuffle" :to="{ path: '/player', query: route.query }"
+      <template v-if="!loading && !error">{{ formatPageResults(albums.length, 0, pagination) }}</template>
+      <PaginationControls :pagination="pagination" />
+      <router-link class="button-link" aria-label="Shuffle" title="Shuffle" :to="{ path: '/player', query: shuffleQuery }"
         ><i class="bi bi-shuffle" aria-hidden="true"></i></router-link
       >
       <button
@@ -128,6 +138,7 @@ const showCaptions = ref(false)
         <span v-if="showCaptions" class="album-caption">{{ album.artist }} - {{ album.album }} [{{ album.year }}]</span>
       </AlbumCover>
     </div>
+    <PaginationControls :pagination="pagination" bottom />
   </div>
 </template>
 

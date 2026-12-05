@@ -56,7 +56,8 @@ const year = computed<number | null>(() => {
 })
 
 function yearQuery(y: number): LocationQueryRaw {
-  return { ...route.query, year: String(y) }
+  const { offset, seed, ...query } = route.query
+  return { ...query, year: String(y) }
 }
 </script>
 

@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api'
-import { configState } from '../configStore'
 import { formatResults } from '../utils/format'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { queryScalar } from '../utils/queryParams'
@@ -33,7 +32,6 @@ async function load(): Promise<void> {
 
 watch(() => route.query, load, { immediate: true })
 
-const maxResults = computed(() => configState.config?.maxResults ?? 50000)
 </script>
 
 <template>
@@ -43,7 +41,7 @@ const maxResults = computed(() => configState.config?.maxResults ?? 50000)
           <td colspan="2" style="text-align: right"><router-link to="/genres-cloud">☁</router-link></td>
         </tr>
       </table>
-    <div v-if="!loading && !error" class="results-info">{{ formatResults(genres.length, maxResults) }}:</div>
+    <div v-if="!loading && !error" class="results-info">{{ formatResults(genres.length, 0) }}:</div>
     <div v-if="error" class="error">{{ error }}</div>
     <LoadingSpinner v-else-if="loading" />
     <div v-else id="trackList">

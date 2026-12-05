@@ -71,6 +71,11 @@ deno task test      # player selection regression tests (Node.js 24+)
 ```
 
 Track information is centered horizontally at the bottom of the album cover.
+Albums, tracks, artists, and artist geography listings have page controls when
+the Python media service reports more results. Randomly ordered pages use a
+server-generated seed, so navigating between pages preserves their order.
+Changing filters starts a new result set. The Java service does not yet support
+this pagination protocol.
 The gear button immediately to the left of **Track Sources** opens **Player
 settings**, where **Auto-hide track info** can be turned on or off. It is off
 by default. Reveal and optional slide/fade behavior are unchanged.
