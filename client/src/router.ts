@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { installNavigationRecovery } from './navigationRecovery'
 
 const AlbumsView = () => import('./views/AlbumsView.vue')
 const ArtistsView = () => import('./views/ArtistsView.vue')
@@ -77,3 +78,5 @@ export const router = createRouter({
     },
   ],
 })
+
+installNavigationRecovery(router)
