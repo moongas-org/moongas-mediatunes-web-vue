@@ -29,11 +29,11 @@ defineExpose({ show })
 .toast-container {
   position: fixed;
   z-index: 1000;
-  bottom: 24px;
+  top: 50%;
   left: 50%;
   width: max-content;
   max-width: calc(100% - 32px);
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
