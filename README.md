@@ -76,7 +76,7 @@ the Python media service reports more results. Randomly ordered pages use a
 server-generated seed, so navigating between pages preserves their order.
 Changing filters starts a new result set. The Java service does not yet support
 this pagination protocol.
-The gear button immediately to the left of **Track Sources** opens **Player
+The gear button in the center of the control bar opens **Player
 settings**, where **Auto-hide track info** can be turned on or off. It is off
 by default. Reveal and optional slide/fade behavior are unchanged.
 

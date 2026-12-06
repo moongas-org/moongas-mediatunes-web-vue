@@ -727,24 +727,33 @@ function onEnded(): void {
       >
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
       </button>
+      <button
+        type="button"
+        class="control-bar-button"
+        aria-label="Player settings"
+        aria-haspopup="dialog"
+        aria-controls="playerSettingsDialog"
+        title="Player settings"
+        @click="playerSettingsDialog?.showModal()"
+      >
+        <i class="bi bi-gear-fill" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="control-bar-button"
+        aria-label="Share track"
+        title="Share track"
+        :disabled="!track || (hintsMode && !hintsRevealed)"
+        @click="shareTrack"
+      >
+        <i class="bi bi-share-fill" aria-hidden="true"></i>
+      </button>
       <button id="nextBtn" type="button" class="control-bar-button" aria-label="Next" title="Next" @click="next">
         <i class="bi bi-fast-forward-circle-fill" aria-hidden="true"></i>
       </button>
     </div>
     <div id="playerControls">
       <h1 v-if="hintsMode">Random track, can you name it?</h1>
-      <div class="player-display-options">
-        <button
-          type="button"
-          class="button-link"
-          aria-label="Share track"
-          title="Share track"
-          :disabled="!track || (hintsMode && !hintsRevealed)"
-          @click="shareTrack"
-        >
-          <i class="bi bi-share-fill" aria-hidden="true"></i>
-        </button>
-      </div>
       <div v-if="shareMessage" role="status">{{ shareMessage }}</div>
       <table class="player-layout" role="presentation">
         <tbody>
@@ -796,17 +805,6 @@ function onEnded(): void {
         </tbody>
       </table>
       <div>
-        <button
-          type="button"
-          class="button-link player-settings-button"
-          aria-label="Player settings"
-          aria-haspopup="dialog"
-          aria-controls="playerSettingsDialog"
-          title="Player settings"
-          @click="playerSettingsDialog?.showModal()"
-        >
-          <i class="bi bi-gear-fill" aria-hidden="true"></i>
-        </button>
         <button
           id="trackSourcesBtn"
           class="button-link"
@@ -1149,19 +1147,6 @@ function onEnded(): void {
 .control-bar-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.player-display-options {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-block: 8px;
-}
-
-.player-settings-button {
-  padding-inline: 12px;
 }
 
 #playerSettingsDialog {
