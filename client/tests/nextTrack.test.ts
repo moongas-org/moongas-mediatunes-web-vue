@@ -49,6 +49,16 @@ test('initial load accepts the requested track without relaxing filters', async 
   assert.equal(calls, 1)
 })
 
+test('autoplay is a player option, not a track filter', async () => {
+  const filters = { artist: 'Artist', album: 'Album', title: 'Current', autoplay: '1' }
+  const result = await loadNextTrack(filters, undefined, async (query) => {
+    assert.deepEqual(query, { artist: 'Artist', album: 'Album', title: 'Current' })
+    return current
+  }, active)
+  assert.deepEqual(result?.query, { artist: 'Artist', album: 'Album', title: 'Current' })
+  assert.equal(filters.autoplay, '1')
+})
+
 test('different track is accepted immediately with all filters intact', async () => {
   let calls = 0
   const result = await loadNextTrack({ album: 'Album' }, current.path, async (query) => {

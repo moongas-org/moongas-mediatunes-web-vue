@@ -126,6 +126,7 @@ const yamlErrors = ref<Partial<Record<YamlKind, string>>>({})
 const lyricsLoading = ref(false)
 const shownFile = ref<FileKind | null>(null)
 const karaokeMode = ref(false)
+const shareMessage = ref('')
 const karaokeSource = ref<'local' | 'spotify' | null>(null)
 const karaokePosition = ref(0)
 let localPosition = 0
@@ -216,6 +217,7 @@ function currentFilters(): string {
   params.delete('slideTrackInfo')
   params.delete('trackInfoFadeDelay')
   params.delete('animdur')
+  params.delete('autoplay')
   return params.toString()
 }
 
@@ -237,7 +239,7 @@ function showTrack(next: TrackInfo, autoplay: boolean): void {
   trackInfoMinimized.value = false
   track.value = next
   // An unchanged source does not trigger the player's source watcher.
-  autoplayPending.value = autoplay && !samePath
+  autoplayPending.value = autoplay
   if (autoplay && samePath) restart()
 }
 
@@ -259,13 +261,13 @@ async function hasPlaybackSource(
   )
 }
 
-async function loadRandomTrack(autoplay: boolean): Promise<void> {
+async function loadRandomTrack(autoplay: boolean, includeCurrent = false): Promise<void> {
   const requestId = ++trackRequestId
   error.value = null
   try {
     const selection = await loadNextTrack(
       route.query,
-      track.value?.path,
+      includeCurrent ? undefined : track.value?.path,
       api.randomTrack,
       () => requestId === trackRequestId,
       hintsMode.value ? hasPlaybackSource : undefined,
@@ -334,6 +336,10 @@ watch(
     }
     selectedTrackUrl = null
     trackRequestId++
+    if (route.query.autoplay === '1') {
+      void loadRandomTrack(true, true)
+      return
+    }
     const latest = currentHistoryTrack.value
     const filters = currentFilters()
     if (!hintsMode.value && latest && (filters === '' || filters === historyFilters.value)) {
@@ -511,6 +517,25 @@ const trackLinks = computed(() => {
     },
   }
 })
+
+async function shareTrack(): Promise<void> {
+  if (!track.value) return
+  shareMessage.value = ''
+  const { artist, album, title } = track.value
+  const href = router.resolve({ path: '/player', query: { artist, album, title, autoplay: '1' } }).href
+  const url = new URL(href, window.location.origin).href
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url })
+    } else {
+      await navigator.clipboard.writeText(url)
+      shareMessage.value = 'Link copied to clipboard.'
+    }
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') return
+    shareMessage.value = 'Unable to share the track link.'
+  }
+}
 
 function togglePlayback(): void {
   playerRef.value?.togglePlayback()
@@ -698,6 +723,19 @@ function onEnded(): void {
     </div>
     <div id="playerControls">
       <h1 v-if="hintsMode">Random track, can you name it?</h1>
+      <div class="player-display-options">
+        <button
+          type="button"
+          class="button-link"
+          aria-label="Share track"
+          title="Share track"
+          :disabled="!track || (hintsMode && !hintsRevealed)"
+          @click="shareTrack"
+        >
+          <i class="bi bi-share-fill" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div v-if="shareMessage" role="status">{{ shareMessage }}</div>
       <table class="player-layout" role="presentation">
         <tbody>
           <tr>
@@ -757,17 +795,6 @@ function onEnded(): void {
           </tr>
         </tbody>
       </table>
-      <div v-if="karaokeAvailable" class="player-display-options">
-        <label class="karaoke-option">
-          <input
-            v-model="karaokeMode"
-            type="checkbox"
-            :disabled="hintsMode && !hintsRevealed"
-            @change="karaokeMode && (trackInfoOnTop = false)"
-          />
-          Karaoke Mode
-        </label>
-      </div>
       <div>
         <button
           type="button"
@@ -835,6 +862,17 @@ function onEnded(): void {
             <input v-model="trackInfoAutoHide" type="checkbox" autofocus />
             Auto-hide track info
           </label>
+          <div v-if="karaokeAvailable" class="player-settings-option">
+            <label class="karaoke-option">
+              <input
+                v-model="karaokeMode"
+                type="checkbox"
+                :disabled="hintsMode && !hintsRevealed"
+                @change="karaokeMode && (trackInfoOnTop = false)"
+              />
+              Karaoke Mode
+            </label>
+          </div>
           <div class="player-settings-actions">
             <button type="submit" class="button-link">Done</button>
           </div>
@@ -1115,6 +1153,7 @@ function onEnded(): void {
 .player-display-options {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px 16px;
   margin-block: 8px;
@@ -1141,6 +1180,10 @@ function onEnded(): void {
 
 #playerSettingsTitle {
   margin-top: 0;
+}
+
+.player-settings-option {
+  margin-top: 8px;
 }
 
 .player-settings-actions {

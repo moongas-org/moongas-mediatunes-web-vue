@@ -116,7 +116,7 @@ shows **No track sources available.**
 ### Karaoke Mode
 
 When the selected media file has usable timestamped `.lrc` lyrics, a
-**Karaoke Mode** checkbox appears in the player. Enable it and start local or
+**Karaoke Mode** checkbox appears in Player settings. Enable it and start local or
 Spotify playback to show synchronized lyrics above the album cover and any
 expanded track information. If track information is hidden and then reopened,
 it appears above the lyrics; turning Karaoke Mode off and back on brings the

@@ -64,6 +64,7 @@ export async function loadNextTrack(
   delete filters.slideTrackInfo
   delete filters.trackInfoFadeDelay
   delete filters.animdur
+  delete filters.autoplay
   for (const key of Object.keys(filters)) {
     const value = filters[key]
     if (value === null || value === '' ||
