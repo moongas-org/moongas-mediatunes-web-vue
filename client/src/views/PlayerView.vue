@@ -76,7 +76,7 @@ const playerSettingsDialog = ref<HTMLDialogElement | null>(null)
 const trackInfoPinned = ref(false)
 const trackInfoOnTop = ref(false)
 const trackInfoHovered = ref(false)
-const trackInfoBarHovered = ref(false)
+const controlBarHovered = ref(false)
 const trackInfoFocused = ref(false)
 let trackInfoHideTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -90,7 +90,7 @@ function updateTrackInfoFocus(event: FocusEvent): void {
   trackInfoFocused.value = target instanceof Element
     && event.currentTarget instanceof Element
     && event.currentTarget.contains(target)
-    && target.closest('.cover-info, .cover-info-bar') !== null
+    && target.closest('.cover-info, .control-bar') !== null
 }
 
 function toggleTrackInfo(): void {
@@ -174,7 +174,7 @@ watch(
     trackInfoMinimized,
     trackInfoPinned,
     trackInfoHovered,
-    trackInfoBarHovered,
+    controlBarHovered,
     trackInfoFocused,
     trackInfoAutoHide,
   ],
@@ -182,7 +182,7 @@ watch(
     clearTrackInfoHideTimer()
     if (!visible) {
       trackInfoHovered.value = false
-      trackInfoBarHovered.value = false
+      controlBarHovered.value = false
       trackInfoFocused.value = false
     }
     if (!autoHide || !selected || !visible || minimized || pinned || hovered || barHovered || focused) return
@@ -699,27 +699,37 @@ function onEnded(): void {
           </tr>
         </table>
       </div>
-      <button
-        type="button"
-        class="cover-info-bar"
-        :aria-label="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
-        aria-controls="coverTrackInfo"
-        :aria-expanded="!trackInfoMinimized"
-        @mouseenter="trackInfoBarHovered = true"
-        @mouseleave="trackInfoBarHovered = false"
-        @click="toggleTrackInfo"
-      >
-        <i
-          class="bi"
-          :class="trackInfoMinimized ? 'bi-chevron-up' : 'bi-chevron-down'"
-          aria-hidden="true"
-        ></i>
-      </button>
       <LrcPlayer
         v-if="karaokeMode && karaokeAvailable && karaokeSource"
         :lines="lrcLines"
         :position="karaokePosition"
       />
+    </div>
+    <div
+      class="control-bar"
+      @mouseenter="controlBarHovered = true"
+      @mouseleave="controlBarHovered = false"
+      @focusin="updateTrackInfoFocus"
+      @focusout="updateTrackInfoFocus"
+    >
+      <button id="previousBtn" type="button" class="control-bar-button" aria-label="Previous" title="Previous" :disabled="!canGoBack" @click="previous">
+        <i class="bi bi-rewind-circle-fill" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="control-bar-button control-bar-info-button"
+        :aria-label="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
+        :title="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
+        aria-controls="coverTrackInfo"
+        :aria-expanded="!trackInfoMinimized"
+        :disabled="!track || (hintsMode && !hintsRevealed)"
+        @click="toggleTrackInfo"
+      >
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+      </button>
+      <button id="nextBtn" type="button" class="control-bar-button" aria-label="Next" title="Next" @click="next">
+        <i class="bi bi-fast-forward-circle-fill" aria-hidden="true"></i>
+      </button>
     </div>
     <div id="playerControls">
       <h1 v-if="hintsMode">Random track, can you name it?</h1>
@@ -739,11 +749,6 @@ function onEnded(): void {
       <table class="player-layout" role="presentation">
         <tbody>
           <tr>
-            <td class="player-navigation">
-              <button id="previousBtn" class="button-link" aria-label="Previous" title="Previous" :disabled="!canGoBack" @click="previous">
-                <i class="bi bi-rewind-circle-fill" aria-hidden="true"></i>
-              </button>
-            </td>
             <td class="player-playback">
               <div class="player-panels">
                 <HowlerPlayer
@@ -786,11 +791,6 @@ function onEnded(): void {
                 </div>
               </div>
               <div v-if="spotifyVisible && spotifyTrack.error" class="error" role="alert">{{ spotifyTrack.error }}</div>
-            </td>
-            <td class="player-navigation">
-              <button id="nextBtn" class="button-link" aria-label="Next" title="Next" @click="next">
-                <i class="bi bi-fast-forward-circle-fill" aria-hidden="true"></i>
-              </button>
             </td>
           </tr>
         </tbody>
@@ -1011,16 +1011,6 @@ function onEnded(): void {
   vertical-align: middle;
 }
 
-.player-navigation {
-  width: calc(1em + 68px);
-  white-space: nowrap;
-}
-
-.player-navigation .button-link {
-  box-sizing: border-box;
-  width: calc(1em + 56px);
-}
-
 .player-playback {
   width: 100%;
   overflow-wrap: anywhere;
@@ -1047,7 +1037,7 @@ function onEnded(): void {
   width: 822px;
   max-width: 100%;
   margin-inline: auto;
-  margin-bottom: 54px;
+  margin-bottom: 0;
 }
 
 .cover-toggle {
@@ -1060,7 +1050,7 @@ function onEnded(): void {
 }
 
 .cover-toggle:focus-visible,
-.cover-info-bar:focus-visible {
+.control-bar-button:focus-visible {
   outline: 2px solid white;
   outline-offset: 2px;
 }
@@ -1132,22 +1122,33 @@ function onEnded(): void {
   font-weight: 600;
 }
 
-.cover-info-bar {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
+.control-bar {
+  display: flex;
+  justify-content: space-between;
+  width: min(822px, 100%);
   height: 42px;
-  padding: 0 8px;
-  border: 0;
+  margin: 0 auto 12px;
   background: #333;
+}
+
+.control-bar-button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: white;
   font-size: 24px;
   cursor: pointer;
 }
 
-.cover-info-bar:hover {
+.control-bar-button:hover:not(:disabled) {
   background-color: #7b3f3f;
+}
+
+.control-bar-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .player-display-options {

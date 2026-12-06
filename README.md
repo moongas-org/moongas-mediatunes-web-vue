@@ -414,9 +414,9 @@ The player and "name that tune" share a history of played tracks, stored in the
 `Secure` on HTTPS). Because cookies are limited to about 4 KB, only the most
 recent tracks (typically around ten) are kept; the oldest are dropped first.
 
-- **Previous** (left of Restart) goes back one track in the history and is
+- **Previous** (left side of the control bar) goes back one track in the history and is
   disabled at the oldest remembered track.
-- **Next** (and the end of playback) goes forward through the history when
+- **Next** (right side of the control bar) and the end of playback go forward through the history when
   replaying earlier tracks, and loads a new random track once the latest track
   is reached. Loading a new track while earlier in the history discards the
   tracks after the current one.
