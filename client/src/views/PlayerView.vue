@@ -6,6 +6,7 @@ import AlbumCover from '../components/AlbumCover.vue'
 import HowlerPlayer from '../components/HowlerPlayer.vue'
 import SpotifyPlayer from '../components/SpotifyPlayer.vue'
 import LrcPlayer from '../components/LrcPlayer.vue'
+import Toast from '../components/Toast.vue'
 import { parseLrc } from '../utils/lrc'
 import { selectSpotifyTrack } from '../spotify'
 import { configState } from '../configStore'
@@ -127,6 +128,7 @@ const lyricsLoading = ref(false)
 const shownFile = ref<FileKind | null>(null)
 const karaokeMode = ref(false)
 const shareMessage = ref('')
+const shareToast = ref<InstanceType<typeof Toast> | null>(null)
 const karaokeSource = ref<'local' | 'spotify' | null>(null)
 const karaokePosition = ref(0)
 let localPosition = 0
@@ -529,7 +531,7 @@ async function shareTrack(): Promise<void> {
       await navigator.share({ title, url })
     } else {
       await navigator.clipboard.writeText(url)
-      shareMessage.value = 'Link copied to clipboard.'
+      shareToast.value?.show('Link copied to clipboard.')
     }
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') return
@@ -755,6 +757,7 @@ function onEnded(): void {
     <div id="playerControls">
       <h1 v-if="hintsMode">Random track, can you name it?</h1>
       <div v-if="shareMessage" role="status">{{ shareMessage }}</div>
+      <Toast ref="shareToast" />
       <table class="player-layout" role="presentation">
         <tbody>
           <tr>

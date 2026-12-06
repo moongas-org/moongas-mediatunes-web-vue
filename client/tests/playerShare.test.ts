@@ -55,6 +55,8 @@ test('shares the selected track and opens shared links with autoplay', async (t)
   await flush()
   const instance = app._instance?.subTree.component
   assert.ok(instance)
+  let toastMessage = ''
+  instance.setupState.shareToast = { show: (message: string) => { toastMessage = message } }
   await instance.setupState.shareTrack()
   const url = new URL(copied)
   assert.equal(url.origin, 'https://example.test')
@@ -62,7 +64,11 @@ test('shares the selected track and opens shared links with autoplay', async (t)
   assert.deepEqual(Object.fromEntries(url.searchParams), {
     artist: track.artist, album: track.album, title: track.title, autoplay: '1',
   })
-  assert.equal(instance.setupState.shareMessage, 'Link copied to clipboard.')
+  assert.equal(toastMessage, 'Link copied to clipboard.')
+  assert.equal(instance.setupState.shareMessage, '')
+  navigator.clipboard.writeText = async () => { throw new Error('Clipboard unavailable') }
+  await instance.setupState.shareTrack()
+  assert.equal(instance.setupState.shareMessage, 'Unable to share the track link.')
   await router.push({ path: '/player', query: Object.fromEntries(url.searchParams) })
   await flush()
   assert.deepEqual(calls.at(-1), { artist: track.artist, album: track.album, title: track.title })
