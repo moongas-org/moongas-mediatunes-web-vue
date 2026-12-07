@@ -47,6 +47,36 @@ test('view selection survives filters and trailing slashes on every header route
       assert.ok(options.every((option) => option.path !== '' && option.label !== 'Select a view'))
     }
   }
+
+  class TestSelect {
+    value: string
+    constructor(value: string) { this.value = value }
+  }
+  const originalSelect = Object.getOwnPropertyDescriptor(globalThis, 'HTMLSelectElement')
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const opened: unknown[][] = []
+  Object.defineProperty(globalThis, 'HTMLSelectElement', { value: TestSelect, configurable: true })
+  Object.defineProperty(globalThis, 'window', {
+    value: { open: (...args: unknown[]) => opened.push(args) }, configurable: true,
+  })
+  t.after(() => {
+    if (originalSelect) Object.defineProperty(globalThis, 'HTMLSelectElement', originalSelect)
+    else Reflect.deleteProperty(globalThis, 'HTMLSelectElement')
+    if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow)
+    else Reflect.deleteProperty(globalThis, 'window')
+  })
+
+  await router.push('/artist?artist=Zircon+Lounge')
+  instance.setupState.changeView({ target: new TestSelect('/albums') })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(router.currentRoute.value.path, '/albums')
+  assert.deepEqual(router.currentRoute.value.query, {})
+  assert.equal(opened.length, 0)
+
+  await router.push('/player')
+  instance.setupState.changeView({ target: new TestSelect('/artists') })
+  assert.equal(router.currentRoute.value.path, '/player')
+  assert.deepEqual(opened, [['/artists', '_blank', 'noopener,noreferrer']])
 })
 
 test('pagination persists its seed, navigates pages, and resets when filters change', async (t) => {
