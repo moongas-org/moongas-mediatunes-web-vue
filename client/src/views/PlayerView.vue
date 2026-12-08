@@ -146,7 +146,7 @@ watch(karaokeAvailable, (available) => {
 const localEnabled = computed(() => configState.config?.playbackMethodLocalEnabled ?? false)
 const hintsMode = computed(() => props.hints || route.query.hints === '1')
 const localPlayerVisible = computed(() =>
-  localEnabled.value && (!hintsMode.value || sourcesLoading.value || Boolean(mediaPath.value)),
+  localEnabled.value && (sourcesLoading.value || Boolean(mediaPath.value)),
 )
 const spotifyVisible = computed(() =>
   !hintsMode.value || hintsRevealed.value

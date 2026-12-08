@@ -23,10 +23,14 @@ const albums = ref<AlbumInfo[]>([])
 const { pagination, setPagination } = usePagination()
 const loading = ref(false)
 const error = ref<string | null>(null)
+const mobileViewport = window.matchMedia('(max-width: 767px)')
 const COVER_CONCURRENCY = 6
 const enabledCoverCount = ref(COVER_CONCURRENCY)
 let listRequestId = 0
-onUnmounted(() => { listRequestId++ })
+onUnmounted(() => {
+  listRequestId++
+  mobileViewport.removeEventListener('change', updateDefaultColumns)
+})
 
 async function load(): Promise<void> {
   const requestId = ++listRequestId
@@ -69,7 +73,13 @@ const filterFields: FilterField[] = [
 
 const MIN_COLUMNS = 1
 const MAX_COLUMNS = 7
-const columns = ref(5)
+const columns = ref(mobileViewport.matches ? 3 : 5)
+
+function updateDefaultColumns(event: MediaQueryListEvent): void {
+  columns.value = event.matches ? 3 : 5
+}
+
+mobileViewport.addEventListener('change', updateDefaultColumns)
 
 function zoomIn(): void {
   columns.value = Math.max(MIN_COLUMNS, columns.value - 1)
