@@ -15,6 +15,7 @@ import HintsPanel from '../components/HintsPanel.vue'
 import QueryFilters from '../components/QueryFilters.vue'
 import { useGeoFilterFields } from '../data/geoFilters'
 import WebSearchLinks from '../components/WebSearchLinks.vue'
+import YamlViewer from '../components/YamlViewer.vue'
 import mp3LogoUrl from '../assets/svg/mp3_logo.svg'
 import {
   firstMediaPath,
@@ -73,6 +74,17 @@ const autoplayPending = ref(false)
 const hintsRevealed = ref(false)
 const trackInfoMinimized = ref(false)
 const trackInfoAutoHide = ref(false)
+const trackInfoMode = ref<'rolling' | 'all'>('rolling')
+const trackInfoDuration = ref<number | string>(3)
+const trackInfoIndex = ref(0)
+const trackInfoFields = computed(() => {
+  const selected = track.value
+  if (!selected) return []
+  return (['title', 'artist', 'albumartist', 'album', 'genre', 'year',
+    'countryCode', 'regionCode', 'city', 'languageCode'] as const)
+    .filter((field) => Boolean(selected[field]))
+})
+const currentTrackInfoField = computed(() => trackInfoFields.value[trackInfoIndex.value])
 const playerSettingsDialog = ref<HTMLDialogElement | null>(null)
 const trackInfoPinned = ref(false)
 const trackInfoOnTop = ref(false)
@@ -145,6 +157,21 @@ watch(karaokeAvailable, (available) => {
 
 const localEnabled = computed(() => configState.config?.playbackMethodLocalEnabled ?? false)
 const hintsMode = computed(() => props.hints || route.query.hints === '1')
+watch([track, trackInfoMode], () => { trackInfoIndex.value = 0 })
+watch(
+  [trackInfoFields, trackInfoMode, trackInfoDuration, trackInfoMinimized,
+    trackInfoHovered, trackInfoFocused, hintsMode, hintsRevealed],
+  ([fields, mode, duration, minimized, hovered, focused, hints, revealed], _previous, onCleanup) => {
+    if (mode !== 'rolling' || fields.length < 2 || minimized || hovered || focused || (hints && !revealed)) return
+    const seconds = Number(duration)
+    const interval = Number.isFinite(seconds) && seconds >= 0.1 ? seconds : 3
+    const timer = setInterval(() => {
+      trackInfoIndex.value = (trackInfoIndex.value + 1) % fields.length
+    }, interval * 1000)
+    onCleanup(() => clearInterval(timer))
+  },
+  { immediate: true },
+)
 const localPlayerVisible = computed(() =>
   localEnabled.value && (sourcesLoading.value || Boolean(mediaPath.value)),
 )
@@ -616,23 +643,23 @@ function onEnded(): void {
         @mouseleave="trackInfoHovered = false"
       >
         <table class="playback-options track-info">
-          <tr>
-            <th>Title:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'title'">
             <td>
+              <span class="track-info-label">Title: </span>
               <a id="linkTitle" href="#" @click.prevent="togglePlayback">{{ track.title }}</a>
             </td>
           </tr>
-          <tr>
-            <th>Artist:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'artist'">
             <td>
+              <span class="track-info-label">Artist: </span>
               <router-link id="linkArtist" :to="trackLinks.artist" target="_blank" rel="noopener noreferrer">{{
                 track.artist
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>Album Artist:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'albumartist'">
             <td>
+              <span class="track-info-label">Album Artist: </span>
               <router-link
                 v-if="track.albumartist"
                 id="linkAlbumArtist"
@@ -643,57 +670,57 @@ function onEnded(): void {
               >
             </td>
           </tr>
-          <tr>
-            <th>Album:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'album'">
             <td>
+              <span class="track-info-label">Album: </span>
               <router-link id="linkAlbum" :to="trackLinks.album" target="_blank" rel="noopener noreferrer">{{
                 track.album
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>Genre:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'genre'">
             <td>
+              <span class="track-info-label">Genre: </span>
               <router-link id="linkGenre" :to="trackLinks.genre" target="_blank" rel="noopener noreferrer">{{
                 track.genre
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>Year:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'year'">
             <td>
+              <span class="track-info-label">Year: </span>
               <router-link id="linkYear" :to="trackLinks.year" target="_blank" rel="noopener noreferrer">{{
                 track.year
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>Country:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'countryCode'">
             <td>
+              <span class="track-info-label">Country: </span>
               <router-link id="linkCountry" :to="trackLinks.country" target="_blank" rel="noopener noreferrer">{{
                 track.countryCode
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>Region:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'regionCode'">
             <td>
+              <span class="track-info-label">Region: </span>
               <router-link id="linkRegion" :to="trackLinks.region" target="_blank" rel="noopener noreferrer">{{
                 track.regionCode
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>City:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'city'">
             <td>
+              <span class="track-info-label">City: </span>
               <router-link id="linkCity" :to="trackLinks.city" target="_blank" rel="noopener noreferrer">{{
                 track.city
               }}</router-link>
             </td>
           </tr>
-          <tr>
-            <th>Language:</th>
+          <tr v-show="trackInfoMode === 'all' || currentTrackInfoField === 'languageCode'">
             <td>
+              <span class="track-info-label">Language: </span>
               <router-link id="linkLanguage" :to="trackLinks.language" target="_blank" rel="noopener noreferrer">{{
                 track.languageCode
               }}</router-link>
@@ -859,6 +886,17 @@ function onEnded(): void {
       >
         <h2 id="playerSettingsTitle">Player settings</h2>
         <form method="dialog">
+          <div class="player-settings-option">
+            <label for="trackInfoMode">Track info</label>
+            <select id="trackInfoMode" v-model="trackInfoMode">
+              <option value="rolling">One item at a time</option>
+              <option value="all">All items</option>
+            </select>
+          </div>
+          <div v-if="trackInfoMode === 'rolling'" class="player-settings-option">
+            <label for="trackInfoDuration">Seconds per item</label>
+            <input id="trackInfoDuration" v-model.number="trackInfoDuration" type="number" min="0.1" step="0.1" />
+          </div>
           <label>
             <input v-model="trackInfoAutoHide" type="checkbox" autofocus />
             Auto-hide track info
@@ -891,9 +929,10 @@ function onEnded(): void {
     <div
       v-if="shownFile && !fileDisabled(shownFile)"
       :id="shownFile === 'txt' || shownFile === 'lrc' ? `${shownFile}Lyrics` : `${shownFile}Yaml`"
-      class="lyrics"
-      :class="{ yaml: shownFile === 'track' || shownFile === 'album' || shownFile === 'artist' }"
-    >{{ fileText[shownFile] }}</div>
+    >
+      <div v-if="shownFile === 'txt' || shownFile === 'lrc'" class="lyrics">{{ fileText[shownFile] }}</div>
+      <YamlViewer v-else :key="shownFile" :text="fileText[shownFile] ?? ''" />
+    </div>
     <div v-show="!hintsMode || hintsRevealed" id="trackList">
       <div v-if="track" v-show="sourcesVisible" id="trackSources" :aria-busy="sourcesLoading">
         <div v-if="mediaError" class="error" role="alert">{{ mediaError }}</div>
@@ -1027,11 +1066,6 @@ function onEnded(): void {
   min-width: 0;
 }
 
-.yaml {
-  text-align: left;
-  font-family: monospace;
-}
-
 .player-cover {
   position: relative;
   container-type: inline-size;
@@ -1110,13 +1144,15 @@ function onEnded(): void {
   background-color: rgba(13, 17, 23, 0.7);
 }
 
-.cover-info .track-info th {
-  width: 7em;
-}
-
-.cover-info .track-info th,
 .cover-info .track-info td {
   background-color: transparent;
+  padding-inline: 8px;
+  text-align: center;
+}
+
+.cover-info .track-info-label {
+  color: #26951e;
+  font-variant-caps: all-small-caps;
 }
 
 .cover-info .track-info td a {

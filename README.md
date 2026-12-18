@@ -101,6 +101,8 @@ only and media files are not served in this mode. Streaming rows are unchanged.
 The entire Track Sources section is hidden by default. The **Track Sources**
 button, to the left of **Lyrics** and **LRC**, toggles its visibility, including
 source-loading status and errors. The YAML buttons are on a separate row below.
+They display metadata as a collapsible tree; `apiData` branches start collapsed
+and expand into syntax-highlighted YAML. Invalid YAML is shown as original text.
 Selecting another track hides it
 again. Name That Tune disables the toggle until details are revealed; revealing
 details does not automatically open the section. Source lookups still run while

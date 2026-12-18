@@ -75,3 +75,86 @@ test('shares the selected track and opens shared links with autoplay', async (t)
   assert.equal(instance.setupState.autoplayPending, true)
   assert.equal(router.currentRoute.value.query.autoplay, undefined)
 })
+
+test('rotates populated track info and allows the full table', async (t) => {
+  const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { cookie: '' } })
+  t.after(() => {
+    if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor)
+    else Reflect.deleteProperty(globalThis, 'document')
+  })
+  const { api } = await server.ssrLoadModule('/src/api.ts')
+  t.mock.method(api, 'tracks', async () => ({ files: [], coverPath: '' }))
+  t.mock.method(api, 'mediafiles', async () => ({ mediafiles: [] }))
+  t.mock.method(api, 'trackstreaming', async () => ({ trackstreaming: [] }))
+  t.mock.method(api, 'artistGeo', async () => ({ items: [] }))
+  t.mock.method(api, 'fileText', async () => null)
+  const { default: component } = await server.ssrLoadModule('/src/views/PlayerView.vue')
+  const renderer = createRenderer<object, object>({
+    createElement: () => ({}), createText: () => ({}), createComment: () => ({}),
+    insert() {}, remove() {}, setText() {}, setElementText() {}, patchProp() {},
+    parentNode: () => null, nextSibling: () => null,
+  })
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/player', component }] })
+  await router.push('/player')
+  const app = renderer.createApp({ render: () => h({ ...component, render: () => null }) })
+  app.use(router)
+  app.provide(ssrContextKey, {})
+  app.mount({})
+  t.after(() => app.unmount())
+  const instance = app._instance?.subTree.component
+  assert.ok(instance)
+
+  let callback: (() => void) | undefined
+  let delay = 0
+  const clearRealInterval = globalThis.clearInterval
+  t.mock.method(globalThis, 'setInterval', ((fn: () => void, milliseconds: number) => {
+    callback = fn
+    delay = milliseconds
+    return 1
+  }) as typeof setInterval)
+  t.mock.method(globalThis, 'clearInterval', ((timer: ReturnType<typeof setInterval>) => {
+    if (timer === (1 as unknown as ReturnType<typeof setInterval>)) callback = undefined
+    else clearRealInterval(timer)
+  }) as typeof clearInterval)
+
+  const track: TrackInfo = {
+    path: '/track.yml', coverPath: '', artist: 'The Fall', albumartist: '',
+    album: '45 RPM', title: 'Sleep Debt Snatches', genre: '', year: 0,
+    countryCode: '', regionCode: '', city: '', languageCode: '',
+  }
+  const state = instance.setupState
+  state.track = track
+  await nextTick()
+  assert.equal(state.trackInfoMode, 'rolling')
+  assert.equal(delay, 3000)
+  assert.equal(state.currentTrackInfoField, 'title')
+  callback?.()
+  assert.equal(state.currentTrackInfoField, 'artist')
+  callback?.()
+  assert.equal(state.currentTrackInfoField, 'album')
+  callback?.()
+  assert.equal(state.currentTrackInfoField, 'title')
+
+  state.trackInfoDuration = 1.5
+  await nextTick()
+  assert.equal(delay, 1500)
+  callback?.()
+  state.trackInfoHovered = true
+  await nextTick()
+  assert.equal(callback, undefined)
+  state.trackInfoHovered = false
+  await nextTick()
+  callback?.()
+  assert.equal(state.currentTrackInfoField, 'album')
+  state.track = { ...track, path: '/next.yml' }
+  await nextTick()
+  assert.equal(state.currentTrackInfoField, 'title')
+  state.trackInfoMode = 'all'
+  await nextTick()
+  assert.equal(callback, undefined)
+  state.trackInfoMode = 'rolling'
+  await nextTick()
+  assert.equal(state.currentTrackInfoField, 'title')
+  assert.ok(callback)
+})

@@ -5,16 +5,18 @@
     "npm:@types/d3@^7.4.3": "7.4.3",
     "npm:@types/howler@^2.2.12": "2.2.13",
     "npm:@types/node@24": "24.11.0",
-    "npm:@vitejs/plugin-vue@^5.2.1": "5.2.4_vite@6.4.3__@types+node@24.11.0__picomatch@4.0.3_vue@3.5.42__typescript@5.7.3_@types+node@24.11.0_typescript@5.7.3",
+    "npm:@vitejs/plugin-vue@^5.2.1": "5.2.4_vite@6.4.3__@types+node@24.11.0__yaml@2.9.1__picomatch@4.0.3_vue@3.5.42__typescript@5.7.3_@types+node@24.11.0_yaml@2.9.1_typescript@5.7.3",
     "npm:d3-cloud@^1.2.7": "1.2.9",
     "npm:d3@^7.9.0": "7.9.0_d3-selection@3.0.0",
+    "npm:highlight.js@^11.11.1": "11.13.0",
     "npm:howler@^2.2.4": "2.2.4",
     "npm:typescript@~5.7.2": "5.7.3",
-    "npm:vite@^6.0.7": "6.4.3_@types+node@24.11.0_picomatch@4.0.3",
+    "npm:vite@^6.0.7": "6.4.3_@types+node@24.11.0_yaml@2.9.1_picomatch@4.0.3",
     "npm:vue-router@^4.5.0": "4.6.4_vue@3.5.42__typescript@5.7.3_typescript@5.7.3",
     "npm:vue-tsc@*": "2.2.12_typescript@5.7.3",
     "npm:vue-tsc@^2.2.0": "2.2.12_typescript@5.7.3",
-    "npm:vue@^3.5.13": "3.5.42_typescript@5.7.3"
+    "npm:vue@^3.5.13": "3.5.42_typescript@5.7.3",
+    "npm:yaml@^2.8.2": "2.9.1"
   },
   "npm": {
     "@babel/helper-string-parser@7.29.7": {
@@ -479,7 +481,7 @@
         "undici-types"
       ]
     },
-    "@vitejs/plugin-vue@5.2.4_vite@6.4.3__@types+node@24.11.0__picomatch@4.0.3_vue@3.5.42__typescript@5.7.3_@types+node@24.11.0_typescript@5.7.3": {
+    "@vitejs/plugin-vue@5.2.4_vite@6.4.3__@types+node@24.11.0__yaml@2.9.1__picomatch@4.0.3_vue@3.5.42__typescript@5.7.3_@types+node@24.11.0_yaml@2.9.1_typescript@5.7.3": {
       "integrity": "sha512-7Yx/SXSOcQq5HiiV3orevHUFn+pmMB4cgbEkDYgnkUWb0WfeQ/wa2yFv6D5ICiCQOVpjA7vYDXrC7AGO8yjDHA==",
       "dependencies": [
         "vite",
@@ -897,6 +899,9 @@
       "integrity": "sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==",
       "bin": true
     },
+    "highlight.js@11.13.0": {
+      "integrity": "sha512-eyn4tCkC3kKevzvqd8cCxa2q32BRvWj9unB3+4X+2O1JYYuet+bOcKi5eSmnj/T4efffovvinVoYZa0qO/PgQw=="
+    },
     "howler@2.2.4": {
       "integrity": "sha512-iARIBPgcQrwtEr+tALF+rapJ8qSc+Set2GJQl7xT1MQzWaVkFebdJhR3alVlSiUf5U7nAANKuj3aWpwerocD5w=="
     },
@@ -1006,7 +1011,7 @@
     "undici-types@7.16.0": {
       "integrity": "sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw=="
     },
-    "vite@6.4.3_@types+node@24.11.0_picomatch@4.0.3": {
+    "vite@6.4.3_@types+node@24.11.0_yaml@2.9.1_picomatch@4.0.3": {
       "integrity": "sha512-NTKlcQjlAK7MlQoyb6LgaqHc8sso/pVyUJYWMws3jg21uTJw/LddqIFPcPqP6PzpgbIcZyKI85sFE4HBrQDA8A==",
       "dependencies": [
         "@types/node",
@@ -1015,13 +1020,15 @@
         "picomatch",
         "postcss",
         "rollup",
-        "tinyglobby"
+        "tinyglobby",
+        "yaml"
       ],
       "optionalDependencies": [
         "fsevents"
       ],
       "optionalPeers": [
-        "@types/node"
+        "@types/node",
+        "yaml"
       ],
       "bin": true
     },
@@ -1057,6 +1064,10 @@
       "optionalPeers": [
         "typescript"
       ]
+    },
+    "yaml@2.9.1": {
+      "integrity": "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==",
+      "bin": true
     }
   },
   "workspace": {
@@ -1069,12 +1080,14 @@
         "npm:@vitejs/plugin-vue@^5.2.1",
         "npm:d3-cloud@^1.2.7",
         "npm:d3@^7.9.0",
+        "npm:highlight.js@^11.11.1",
         "npm:howler@^2.2.4",
         "npm:typescript@~5.7.2",
         "npm:vite@^6.0.7",
         "npm:vue-router@^4.5.0",
         "npm:vue-tsc@^2.2.0",
-        "npm:vue@^3.5.13"
+        "npm:vue@^3.5.13",
+        "npm:yaml@^2.8.2"
       ]
     }
   }

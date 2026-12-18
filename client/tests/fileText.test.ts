@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { createServer } from 'vite'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 const { api }: { api: typeof import('../src/api.ts').api } =
@@ -55,4 +57,26 @@ test('lyrics continue to use media sidecar paths through the shared text fetcher
     '/mediatunes/getfile/music/track.txt',
     '/mediatunes/getfile/music/track.lrc',
   ])
+})
+
+test('renders YAML as a tree with apiData collapsed and unsafe values escaped', async () => {
+  const { default: viewer } = await server.ssrLoadModule('/src/components/YamlViewer.vue')
+  const text = 'trackData:\n  title: "<script>alert(1)</script>"\n  artists:\n    - The Fall\n  apiData:\n    token: secret-value\n'
+  const html = await renderToString(createSSRApp({ render: () => h(viewer, { text }) }))
+  assert.match(html, /<details[^>]*open[^>]*>\s*<summary[^>]*>.*trackData/)
+  assert.match(html, /artists/)
+  assert.match(html, /The Fall/)
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
+  assert.match(html, /<details class="yaml-branch yaml-api-data"[^>]*>\s*<summary[^>]*>.*apiData/)
+  assert.doesNotMatch(html, /secret-value/)
+})
+
+test('renders malformed YAML as escaped original text and handles circular aliases', async () => {
+  const { default: viewer } = await server.ssrLoadModule('/src/components/YamlViewer.vue')
+  const render = (text: string) => renderToString(createSSRApp({ render: () => h(viewer, { text }) }))
+  const invalid = await render('title: [<bad>')
+  assert.match(invalid, /Unable to parse YAML/)
+  assert.match(invalid, /title: \[&lt;bad&gt;/)
+  const circular = await render('root: &root\n  self: *root\n')
+  assert.match(circular, /\[Circular reference\]/)
 })

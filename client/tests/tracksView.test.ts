@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createServer as createHttpServer } from 'node:http'
-import { after, test } from 'node:test'
+import { after, test, type TestContext } from 'node:test'
 import { createServer } from 'vite'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -12,6 +12,18 @@ const server = await createServer({
   appType: 'custom',
 })
 after(() => server.close())
+
+function mockViewport(t: TestContext): void {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
+  })
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor)
+    else Reflect.deleteProperty(globalThis, 'window')
+  })
+}
 
 test('tracks table excludes genre and album artist columns for all results', async (t) => {
   Object.defineProperty(globalThis, 'document', { value: { cookie: '' }, configurable: true })
@@ -75,6 +87,7 @@ test('tracks table excludes genre and album artist columns for all results', asy
 })
 
 test('limited listings send offsets and exclude them from shuffle links', async (t) => {
+  mockViewport(t)
   Object.defineProperty(globalThis, 'document', { value: { cookie: '' }, configurable: true })
   t.after(() => { Reflect.deleteProperty(globalThis, 'document') })
   const { api } = await server.ssrLoadModule('/src/api.ts')
@@ -147,6 +160,7 @@ test('an offset alone does not fetch unfiltered tracks', async (t) => {
 })
 
 test('paginated listings show the total rather than the current page count', async (t) => {
+  mockViewport(t)
   Object.defineProperty(globalThis, 'document', { value: { cookie: '' }, configurable: true })
   t.after(() => { Reflect.deleteProperty(globalThis, 'document') })
   const { api } = await server.ssrLoadModule('/src/api.ts')
