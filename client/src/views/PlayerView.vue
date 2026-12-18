@@ -109,9 +109,14 @@ function updateTrackInfoFocus(event: FocusEvent): void {
 function toggleTrackInfo(): void {
   if (trackInfoMinimized.value) {
     trackInfoPinned.value = true
+    trackInfoOnTop.value = false
+    trackInfoMinimized.value = false
+  } else if (!trackInfoOnTop.value) {
+    trackInfoPinned.value = true
     trackInfoOnTop.value = true
+  } else {
+    trackInfoMinimized.value = true
   }
-  trackInfoMinimized.value = !trackInfoMinimized.value
 }
 
 onUnmounted(clearTrackInfoHideTimer)
@@ -754,8 +759,8 @@ function onEnded(): void {
       <button
         type="button"
         class="control-bar-button control-bar-info-button"
-        :aria-label="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
-        :title="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
+        :aria-label="trackInfoMinimized ? 'Show track info' : trackInfoOnTop ? 'Hide track info' : 'Bring track info to foreground'"
+        :title="trackInfoMinimized ? 'Show track info' : trackInfoOnTop ? 'Hide track info' : 'Bring track info to foreground'"
         aria-controls="coverTrackInfo"
         :aria-expanded="!trackInfoMinimized"
         :disabled="!track || (hintsMode && !hintsRevealed)"
