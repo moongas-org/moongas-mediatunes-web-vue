@@ -80,3 +80,20 @@ test('renders malformed YAML as escaped original text and handles circular alias
   const circular = await render('root: &root\n  self: *root\n')
   assert.match(circular, /\[Circular reference\]/)
 })
+
+test('renders structured source data with safe streaming links', async () => {
+  const { default: viewer } = await server.ssrLoadModule('/src/components/YamlViewer.vue')
+  const value = [
+    { Type: 'mediafile', Properties: { path: '/music/song.mp3' } },
+    { Type: 'trackstreaming', Properties: { streaming_track_url: 'https://example.test/track?a=1&b=2' } },
+    { Type: 'trackstreaming', Properties: { streaming_track_url: 'javascript:alert(1)' } },
+  ]
+  const html = await renderToString(createSSRApp({
+    render: () => h(viewer, { value, linkKeys: ['streaming_track_url'] }),
+  }))
+  assert.match(html, /mediafile/)
+  assert.match(html, /\/music\/song\.mp3/)
+  assert.match(html, /<a[^>]*href="https:\/\/example\.test\/track\?a=1&amp;b=2"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/)
+  assert.match(html, /javascript:alert\(1\)/)
+  assert.doesNotMatch(html, /href="javascript:/)
+})

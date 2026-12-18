@@ -157,4 +157,17 @@ test('rotates populated track info and allows the full table', async (t) => {
   await nextTick()
   assert.equal(state.currentTrackInfoField, 'title')
   assert.ok(callback)
+
+  const { configState } = await server.ssrLoadModule('/src/configStore.ts')
+  const originalConfig = configState.config
+  t.after(() => { configState.config = originalConfig })
+  state.mediaFiles = [{ path: '/song.mp3', Type: 'original' }]
+  state.trackStreaming = [{ trackid: 1, streaming_track_url: 'https://example.test/song' }]
+  configState.config = { playbackMethodLocalEnabled: false }
+  assert.deepEqual(state.sourceTree, [
+    { Type: 'mediafile', 'Local playback disabled': 'Listed for reference only; media files are not served in this mode.', Properties: { path: '/song.mp3', Type: 'original' } },
+    { Type: 'trackstreaming', Properties: { trackid: 1, streaming_track_url: 'https://example.test/song' } },
+  ])
+  configState.config = { playbackMethodLocalEnabled: true }
+  assert.equal('Local playback disabled' in state.sourceTree[0], false)
 })

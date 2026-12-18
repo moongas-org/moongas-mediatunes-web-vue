@@ -10,6 +10,7 @@ const props = defineProps<{
   value: unknown
   name?: string
   ancestors?: object[]
+  linkKeys?: string[]
 }>()
 
 const expanded = ref(false)
@@ -28,6 +29,15 @@ const scalar = computed(() => {
   if (isObject.value) return Array.isArray(props.value) ? '[]' : '{}'
   return String(props.value)
 })
+const link = computed(() => {
+  if (!props.name || !props.linkKeys?.includes(props.name) || typeof props.value !== 'string') return null
+  try {
+    const url = new URL(props.value)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? props.value : null
+  } catch {
+    return null
+  }
+})
 const highlightedYaml = computed(() => {
   if (!expanded.value) return ''
   const text = typeof props.value === 'string' ? props.value : stringify(props.value)
@@ -43,14 +53,14 @@ const highlightedYaml = computed(() => {
   <details v-else-if="name !== undefined && entries.length" class="yaml-branch" open>
     <summary><span class="yaml-key">{{ name }}</span></summary>
     <div class="yaml-children">
-      <YamlTreeNode v-for="[key, child] in entries" :key="key" :name="key" :value="child" :ancestors="nextAncestors" />
+      <YamlTreeNode v-for="[key, child] in entries" :key="key" :name="key" :value="child" :ancestors="nextAncestors" :link-keys="linkKeys" />
     </div>
   </details>
   <div v-else-if="name === undefined && entries.length" class="yaml-root">
-    <YamlTreeNode v-for="[key, child] in entries" :key="key" :name="key" :value="child" :ancestors="nextAncestors" />
+    <YamlTreeNode v-for="[key, child] in entries" :key="key" :name="key" :value="child" :ancestors="nextAncestors" :link-keys="linkKeys" />
   </div>
   <div v-else class="yaml-leaf">
-    <span v-if="name !== undefined" class="yaml-key">{{ name }}: </span><span class="yaml-value">{{ scalar }}</span>
+    <span v-if="name !== undefined" class="yaml-key">{{ name }}: </span><a v-if="link" class="yaml-link" :href="link" target="_blank" rel="noopener noreferrer">{{ scalar }}</a><span v-else class="yaml-value">{{ scalar }}</span>
   </div>
 </template>
 
@@ -87,6 +97,13 @@ summary:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.yaml-link {
+  color: #d6a5ff;
+  overflow-wrap: anywhere;
+}
+
+.yaml-link:hover { color: #ecd6ff; }
 
 pre {
   max-width: 100%;

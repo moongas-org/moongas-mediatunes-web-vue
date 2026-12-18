@@ -88,10 +88,10 @@ It preserves all selected filters when retrying repeated or unavailable tracks.
 After ten unsuccessful attempts it reports an error instead of removing filters.
 When local playback is unavailable, an available Spotify player is shown before
 the answer is revealed.
-The single-column **Track Sources** table below the player buttons and above
-the track links lists media-file items first, followed by track-streaming items.
-Each source has a nested two-column table with **Type** in the first row,
-followed by all returned property keys and values.
+The **Track Sources** tree below the player buttons and above the track links
+lists media-file items first, followed by track-streaming items. Each source
+shows its **Type** and a collapsible **Properties** branch containing all
+returned property keys and values, using the same display as the YAML viewer.
 Streaming items' `streaming_track_url` values are hyperlinks that open in a
 new tab, with the same link colors and hover effect as the track info table.
 Long keys and values wrap to fit the available horizontal space.

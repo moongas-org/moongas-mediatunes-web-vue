@@ -67,11 +67,23 @@ footer {
   pointer-events: none;
 }
 
+.content-panel {
+  box-sizing: border-box;
+  width: min(100% - 24px, 822px);
+  max-height: 70vh;
+  overflow: auto;
+  margin: 10px auto;
+  padding: 14px 18px;
+  border: 1px solid #59636e;
+  border-radius: 4px;
+  background: #20252b;
+  color: #e6edf3;
+}
+
 .lyrics {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   text-align: center;
-  margin: 10px auto;
-  max-width: 600px;
   line-height: 1.5;
 }
 

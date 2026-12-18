@@ -3,8 +3,9 @@ import { computed } from 'vue'
 import { parse } from 'yaml'
 import YamlTreeNode from './YamlTreeNode.vue'
 
-const props = defineProps<{ text: string }>()
+const props = defineProps<{ text?: string; value?: unknown; linkKeys?: string[] }>()
 const document = computed(() => {
+  if (props.text === undefined) return { value: props.value, error: false }
   try {
     return { value: parse(props.text, { maxAliasCount: 100 }), error: false }
   } catch {
@@ -14,27 +15,18 @@ const document = computed(() => {
 </script>
 
 <template>
-  <div class="yaml-viewer">
+  <div class="content-panel yaml-viewer">
+    <slot name="header" />
     <template v-if="document.error">
       <p role="alert">Unable to parse YAML. Showing original text.</p>
       <pre>{{ text }}</pre>
     </template>
-    <YamlTreeNode v-else :value="document.value" />
+    <YamlTreeNode v-else :value="document.value" :link-keys="linkKeys" />
   </div>
 </template>
 
 <style scoped>
 .yaml-viewer {
-  box-sizing: border-box;
-  width: min(100% - 24px, 822px);
-  max-height: 70vh;
-  overflow: auto;
-  margin: 10px auto;
-  padding: 14px 18px;
-  border: 1px solid #59636e;
-  border-radius: 4px;
-  background: #20252b;
-  color: #e6edf3;
   font: 15px/1.5 monospace;
   text-align: left;
 }

@@ -156,6 +156,13 @@ watch(karaokeAvailable, (available) => {
 })
 
 const localEnabled = computed(() => configState.config?.playbackMethodLocalEnabled ?? false)
+const sourceTree = computed(() => sourceRows.value.map((row) => ({
+  Type: row.kind,
+  ...(row.kind === 'mediafile' && !localEnabled.value
+    ? { 'Local playback disabled': 'Listed for reference only; media files are not served in this mode.' }
+    : {}),
+  Properties: row.item,
+})))
 const hintsMode = computed(() => props.hints || route.query.hints === '1')
 watch([track, trackInfoMode], () => { trackInfoIndex.value = 0 })
 watch(
@@ -930,7 +937,7 @@ function onEnded(): void {
       v-if="shownFile && !fileDisabled(shownFile)"
       :id="shownFile === 'txt' || shownFile === 'lrc' ? `${shownFile}Lyrics` : `${shownFile}Yaml`"
     >
-      <div v-if="shownFile === 'txt' || shownFile === 'lrc'" class="lyrics">{{ fileText[shownFile] }}</div>
+      <div v-if="shownFile === 'txt' || shownFile === 'lrc'" class="content-panel lyrics" role="region" :aria-label="shownFile === 'txt' ? 'Lyrics' : 'LRC'" tabindex="0">{{ fileText[shownFile] }}</div>
       <YamlViewer v-else :key="shownFile" :text="fileText[shownFile] ?? ''" />
     </div>
     <div v-show="!hintsMode || hintsRevealed" id="trackList">
@@ -939,48 +946,9 @@ function onEnded(): void {
         <div v-if="streamingError" class="error" role="alert">{{ streamingError }}</div>
         <div v-if="sourcesLoading" role="status">Loading track sources...</div>
         <div v-else-if="!mediaError && !streamingError && !sourceRows.length" role="status">No track sources available.</div>
-        <div v-if="sourceRows.length" class="track-sources-table">
-          <table class="track-sources bordered-table" aria-label="Track media files and streaming items">
-            <thead>
-              <tr>
-                <th scope="col">Track Sources</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(row, index) in sourceRows" :key="`${row.kind}-${index}`">
-                <td>
-                  <table class="source-properties" :aria-label="`${row.kind} ${index + 1} properties`">
-                    <tbody>
-                      <tr>
-                        <th scope="row">Type:</th>
-                        <td>
-                          {{ row.kind }}
-                          <div v-if="row.kind === 'mediafile' && !localEnabled" class="source-unavailable">
-                            <strong>Local playback disabled</strong>
-                            <span>Listed for reference only; media files are not served in this mode.</span>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr v-for="(value, key) in row.item" :key="key">
-                        <th scope="row">{{ key }}:</th>
-                        <td>
-                          <a
-                            v-if="row.kind === 'trackstreaming' && key === 'streaming_track_url' && typeof value === 'string' && value"
-                            :href="value"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            >{{ value }}</a
-                          >
-                          <template v-else>{{ value }}</template>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <YamlViewer v-if="sourceRows.length" :value="sourceTree" :link-keys="['streaming_track_url']" aria-label="Track media files and streaming items">
+          <template #header><h2 class="track-sources-heading">Track Sources</h2></template>
+        </YamlViewer>
       </div>
       <div v-if="track && trackLinks" class="playback-options-ribbon">
         <router-link
@@ -998,45 +966,9 @@ function onEnded(): void {
 </template>
 
 <style scoped>
-.track-sources-table {
-  max-width: 100%;
-  margin-block: 16px;
-}
-
-.track-sources,
-.source-properties {
-  table-layout: fixed;
-}
-
-.track-sources-table th,
-.track-sources-table td {
-  width: auto;
-  overflow-wrap: anywhere;
-  text-align: left;
-  vertical-align: top;
-}
-
-.source-properties th {
-  width: 35%;
-  text-align: right;
-}
-
-.source-properties td {
-  font-weight: 600;
-}
-
-.source-unavailable {
-  margin-top: 8px;
-  padding: 8px;
-  border: 1px solid #999;
-  border-radius: 8px;
-  font-size: 0.6em;
-  font-weight: normal;
-}
-
-.source-unavailable strong,
-.source-unavailable span {
-  display: block;
+.track-sources-heading {
+  margin: 0 0 8px;
+  font-size: 1.1em;
 }
 
 .player-layout {
