@@ -1037,6 +1037,7 @@ function onEnded(): void {
 
 .player-search-grid :deep(.playback-option) {
   min-width: 0;
+  font-size: 0.65em;
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
