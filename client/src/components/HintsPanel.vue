@@ -127,7 +127,6 @@ function showNextLetter(key: LetterHintKey): void {
 
 <template>
   <div>
-    Hints:
     <button
       v-for="h in valueHints"
       :key="h.key"
@@ -172,7 +171,7 @@ function showNextLetter(key: LetterHintKey): void {
       </div>
       <template v-else>Album Cover: (unknown)</template>
     </div>
-    <div id="revealSection">
+    <div id="revealSection" class="hint-reveal">
       <button id="showBtn" class="button-link" :disabled="revealed" @click="confirmReveal">
         Reveal <i class="bi bi-question-circle-fill"></i>
       </button>
@@ -214,8 +213,8 @@ function showNextLetter(key: LetterHintKey): void {
   clip-path: inset(0);
 }
 
-#revealSection {
-  margin: 10px;
+.hint-reveal {
+  display: contents;
 }
 
 #revealConfirmDialog {

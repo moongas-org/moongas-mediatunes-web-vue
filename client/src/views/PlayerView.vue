@@ -846,7 +846,8 @@ function onEnded(): void {
           </tr>
         </tbody>
       </table>
-      <div>
+      <div class="player-action-grid">
+      <div class="player-action-contents">
         <button
           id="trackSourcesBtn"
           class="button-link"
@@ -874,7 +875,7 @@ function onEnded(): void {
           <i class="bi bi-badge-cc"></i> {{ l.label }}
         </button>
       </div>
-      <div>
+      <div class="player-action-contents">
         <button
           v-for="y in YAML_KINDS"
           :key="y.kind"
@@ -931,9 +932,11 @@ function onEnded(): void {
       </dialog>
       <HintsPanel
         v-if="hintsMode"
+        class="player-action-contents"
         :track="track"
         @reveal="hintsRevealed = true"
       />
+      </div>
     </div>
     <div v-if="error" class="error">{{ error }}</div>
     <div v-if="trackInfoFadeDelayError" class="error" role="alert">{{ trackInfoFadeDelayError }}</div>
@@ -955,7 +958,7 @@ function onEnded(): void {
           <template #header><h2 class="track-sources-heading">Track Sources</h2></template>
         </YamlViewer>
       </div>
-      <div v-if="track && trackLinks" class="playback-options-ribbon">
+      <div v-if="track && trackLinks" class="playback-options-ribbon player-search-grid">
         <router-link
           v-if="localEnabled"
           id="playLocalMediaLink"
@@ -990,6 +993,52 @@ function onEnded(): void {
 
 .player-playback {
   width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.player-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(822px, 100%);
+  margin-inline: auto;
+}
+
+.player-action-grid,
+.player-search-grid {
+  box-sizing: border-box;
+  padding-block: 12px;
+}
+
+.player-action-contents {
+  display: contents;
+}
+
+.player-action-grid :deep(.button-link) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 4px;
+  white-space: normal;
+}
+
+.player-action-grid :deep(.hint) {
+  grid-column: 1 / -1;
+}
+
+.player-search-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(822px, 100%);
+  margin-inline: auto;
+}
+
+.player-search-grid :deep(.playback-option) {
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
