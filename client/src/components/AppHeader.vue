@@ -69,6 +69,7 @@ function yearQuery(y: number): LocationQueryRaw {
           <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
           <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
         </svg>
+        :
         <select :value="selectedView" aria-label="View" @change="changeView">
           <option v-for="link in viewLinks" :key="link.path" :value="link.path">
             {{ link.label }}
@@ -76,6 +77,14 @@ function yearQuery(y: number): LocationQueryRaw {
         </select>
       </label>
       <span id="header-filter-controls"></span>
+      <details class="about-menu">
+        <summary aria-label="Help and about">
+          <i class="bi bi-question-circle" aria-hidden="true"></i>
+        </summary>
+        <div class="about-menu-items">
+          <a href="https://moongas-org.github.io/">About</a>
+        </div>
+      </details>
     </div>
     <nav v-if="year !== null" class="year-navigation" aria-label="Year navigation">
       <router-link :to="{ path: route.path, query: yearQuery(year - 1) }">{{ year - 1 }}</router-link>
@@ -90,6 +99,7 @@ function yearQuery(y: number): LocationQueryRaw {
 <style scoped>
 #header {
   --header-control-height: 1.3em;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -111,6 +121,43 @@ function yearQuery(y: number): LocationQueryRaw {
 .view-navigation select {
   box-sizing: border-box;
   block-size: var(--header-control-height);
+}
+
+.about-menu {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+}
+
+.about-menu summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px;
+}
+
+.about-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-menu-items {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  min-width: max-content;
+  padding: 6px 10px;
+  background: #333;
+  text-align: left;
+}
+
+.about-menu-items a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.about-menu-items a:hover {
+  text-decoration: underline;
 }
 
 .year-navigation {
