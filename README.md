@@ -76,9 +76,11 @@ the Python media service reports more results. Randomly ordered pages use a
 server-generated seed, so navigating between pages preserves their order.
 Changing filters starts a new result set. The Java service does not yet support
 this pagination protocol.
-The gear button in the center of the control bar opens **Player
-settings**, where **Auto-hide track info** can be turned on or off. It is off
-by default. Reveal and optional slide/fade behavior are unchanged.
+The info button in the control bar shows or hides track information. The
+adjacent light bulb switches it between bright and dim, including when the
+information is hidden. The gear button opens **Player settings**, where
+**Auto-hide track info** can be turned on or off. It is off by default. Reveal
+and optional slide/fade behavior are unchanged.
 
 The player and Name That Tune select metadata via `/api/random-track`, then
 look up the selected track's ID in `/api/tracks` and request
@@ -120,11 +122,11 @@ shows **No track sources available.**
 When the selected media file has usable timestamped `.lrc` lyrics, a
 **Karaoke Mode** checkbox appears in Player settings. Enable it and start local or
 Spotify playback to show synchronized lyrics above the album cover and any
-expanded track information. If track information is hidden and then reopened,
-it appears above the lyrics; turning Karaoke Mode off and back on brings the
-lyrics to the front again. The active line is highlighted with up to two
-preceding and two following lines. Seeking updates the lyrics, and pausing
-keeps the overlay visible at the paused position.
+expanded track information. The light bulb brings track information above the
+lyrics when bright and places it behind the lyrics when dim. Turning Karaoke
+Mode off and back on brings the lyrics to the front again. The active line is
+highlighted with up to two preceding and two following lines. Seeking updates
+the lyrics, and pausing keeps the overlay visible at the paused position.
 
 The checkbox is remembered while the player view remains open, including
 across track changes. Tracks without timed LRC lyrics show neither the checkbox

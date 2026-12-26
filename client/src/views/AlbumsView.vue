@@ -105,22 +105,22 @@ const showCaptions = ref(false)
       <button
         type="button"
         class="button-link zoom-btn"
-        title="Zoom in (fewer covers per row)"
-        aria-label="Zoom in"
-        :disabled="columns <= MIN_COLUMNS"
-        @click="zoomIn"
-      >
-        <i class="bi bi-zoom-in"></i>
-      </button>
-      <button
-        type="button"
-        class="button-link zoom-btn"
         title="Zoom out (more covers per row)"
         aria-label="Zoom out"
         :disabled="columns >= MAX_COLUMNS"
         @click="zoomOut"
       >
         <i class="bi bi-zoom-out"></i>
+      </button>
+      <button
+        type="button"
+        class="button-link zoom-btn"
+        title="Zoom in (fewer covers per row)"
+        aria-label="Zoom in"
+        :disabled="columns <= MIN_COLUMNS"
+        @click="zoomIn"
+      >
+        <i class="bi bi-zoom-in"></i>
       </button>
       <label class="caption-toggle">
         <input v-model="showCaptions" type="checkbox" />

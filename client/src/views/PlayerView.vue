@@ -107,16 +107,8 @@ function updateTrackInfoFocus(event: FocusEvent): void {
 }
 
 function toggleTrackInfo(): void {
-  if (trackInfoMinimized.value) {
-    trackInfoPinned.value = true
-    trackInfoOnTop.value = false
-    trackInfoMinimized.value = false
-  } else if (!trackInfoOnTop.value) {
-    trackInfoPinned.value = true
-    trackInfoOnTop.value = true
-  } else {
-    trackInfoMinimized.value = true
-  }
+  trackInfoMinimized.value = !trackInfoMinimized.value
+  if (!trackInfoMinimized.value) trackInfoPinned.value = true
 }
 
 onUnmounted(clearTrackInfoHideTimer)
@@ -759,14 +751,25 @@ function onEnded(): void {
       <button
         type="button"
         class="control-bar-button control-bar-info-button"
-        :aria-label="trackInfoMinimized ? 'Show track info' : trackInfoOnTop ? 'Hide track info' : 'Bring track info to foreground'"
-        :title="trackInfoMinimized ? 'Show track info' : trackInfoOnTop ? 'Hide track info' : 'Bring track info to foreground'"
+        :aria-label="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
+        :title="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
         aria-controls="coverTrackInfo"
         :aria-expanded="!trackInfoMinimized"
         :disabled="!track || (hintsMode && !hintsRevealed)"
         @click="toggleTrackInfo"
       >
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="control-bar-button"
+        :aria-label="trackInfoOnTop ? 'Dim track info' : 'Brighten track info'"
+        :title="trackInfoOnTop ? 'Dim track info' : 'Brighten track info'"
+        :aria-pressed="trackInfoOnTop"
+        :disabled="!track || (hintsMode && !hintsRevealed)"
+        @click="trackInfoOnTop = !trackInfoOnTop"
+      >
+        <i :class="trackInfoOnTop ? 'bi bi-lightbulb-fill' : 'bi bi-lightbulb'" aria-hidden="true"></i>
       </button>
       <button
         type="button"
@@ -1148,21 +1151,23 @@ function onEnded(): void {
 
 .control-bar {
   display: flex;
-  justify-content: space-between;
+  container-type: inline-size;
   width: min(822px, 100%);
-  height: 42px;
+  height: 60px;
   margin: 0 auto 12px;
   background: #333;
 }
 
 .control-bar-button {
-  width: 42px;
-  height: 42px;
+  flex: 1;
+  min-width: 0;
+  height: 60px;
   padding: 0;
   border: 0;
   background: transparent;
   color: white;
-  font-size: 24px;
+  font-size: min(48px, 16cqi);
+  line-height: 1;
   cursor: pointer;
 }
 
