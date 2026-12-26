@@ -76,11 +76,11 @@ the Python media service reports more results. Randomly ordered pages use a
 server-generated seed, so navigating between pages preserves their order.
 Changing filters starts a new result set. The Java service does not yet support
 this pagination protocol.
-The info button in the control bar shows or hides track information. The
-adjacent light bulb switches it between bright and dim, including when the
-information is hidden. The gear button opens **Player settings**, where
-**Auto-hide track info** can be turned on or off. It is off by default. Reveal
-and optional slide/fade behavior are unchanged.
+The info button in the control bar cycles through one item at a time, all items
+at once, and hidden. The adjacent light bulb switches track information
+between bright and dim, including when it is hidden. The gear button opens
+**Player settings**, where **Auto-hide track info** can be turned on or off.
+It is off by default. Reveal and optional slide/fade behavior are unchanged.
 
 The player and Name That Tune select metadata via `/api/random-track`, then
 look up the selected track's ID in `/api/tracks` and request

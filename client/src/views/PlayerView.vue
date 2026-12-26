@@ -75,6 +75,9 @@ const hintsRevealed = ref(false)
 const trackInfoMinimized = ref(false)
 const trackInfoAutoHide = ref(false)
 const trackInfoMode = ref<'rolling' | 'all'>('rolling')
+const trackInfoButtonLabel = computed(() => trackInfoMinimized.value
+  ? 'Show track info one item at a time'
+  : trackInfoMode.value === 'rolling' ? 'Show all track info' : 'Hide track info')
 const trackInfoDuration = ref<number | string>(3)
 const trackInfoIndex = ref(0)
 const trackInfoFields = computed(() => {
@@ -107,8 +110,16 @@ function updateTrackInfoFocus(event: FocusEvent): void {
 }
 
 function toggleTrackInfo(): void {
-  trackInfoMinimized.value = !trackInfoMinimized.value
-  if (!trackInfoMinimized.value) trackInfoPinned.value = true
+  if (trackInfoMinimized.value) {
+    trackInfoMode.value = 'rolling'
+    trackInfoMinimized.value = false
+    trackInfoPinned.value = true
+  } else if (trackInfoMode.value === 'rolling') {
+    trackInfoMode.value = 'all'
+    trackInfoPinned.value = true
+  } else {
+    trackInfoMinimized.value = true
+  }
 }
 
 onUnmounted(clearTrackInfoHideTimer)
@@ -751,8 +762,8 @@ function onEnded(): void {
       <button
         type="button"
         class="control-bar-button control-bar-info-button"
-        :aria-label="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
-        :title="trackInfoMinimized ? 'Show track info' : 'Hide track info'"
+        :aria-label="trackInfoButtonLabel"
+        :title="trackInfoButtonLabel"
         aria-controls="coverTrackInfo"
         :aria-expanded="!trackInfoMinimized"
         :disabled="!track || (hintsMode && !hintsRevealed)"
